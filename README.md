@@ -34,6 +34,19 @@ Presupposition triggers:
 Indirect speech acts: none detected
 ```
 
+## Same wording, different inference
+
+Pass only the **utterance** column to the CLI. Each pair has the same input,
+so the tool reports the same candidate even where the discourse supports a
+different reading. These are hand-written illustrations, not scored examples.
+
+| Utterance | Context | What the context supports |
+| --- | --- | --- |
+| “Some students passed.” | The examiner has the full results and answers “Did all of them pass?” | A plausible suggestion that not all passed. |
+| “Some students passed.” | The examiner has only opened the first few results and is asked whether anyone passed. | At least some passed; the examiner may not know whether all did. |
+| “Could you lift this box?” | Someone points at the box while an assistant is packing. | A plausible request to lift it. |
+| “Could you lift this box?” | A clinician asks about lifting ability during an interview and doesn't expect the person to move it. | A literal question about ability. |
+
 ## Project Structure
 ```
 pragmatic-inference-nlp/
