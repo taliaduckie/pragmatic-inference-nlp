@@ -7,17 +7,22 @@ Usage:
 """
 
 import argparse
-import spacy
 from scalar import detect_scalar_implicatures
 from presupposition import detect_presuppositions
 from speech_acts import detect_indirect_speech_acts
 
-nlp = spacy.load("en_core_web_sm")
+def load_tokenizer():
+    try:
+        import spacy
+    except ImportError as exc:
+        raise RuntimeError("Install dependencies with: python -m pip install -r requirements.txt") from exc
+    try:
+        return spacy.load("en_core_web_sm").tokenizer
+    except OSError as exc:
+        raise RuntimeError("Install the tokenizer model with: python -m spacy download en_core_web_sm") from exc
 
 
-def analyze(text: str):
-    doc = nlp(text)
-    tokens = [tok.text for tok in doc]
+def analyze(text: str, tokens: list[str]):
 
     print(f"\nInput: {text!r}\n")
     print("Surface-form candidates only; discourse context was not evaluated.\n")
@@ -48,8 +53,16 @@ def analyze(text: str):
         print("\nIndirect speech act candidates: no surface match")
 
 
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--text", required=True)
-    args = parser.parse_args()
-    analyze(args.text)
+    args = parser.parse_args(argv)
+    try:
+        tokenize = load_tokenizer()
+    except RuntimeError as exc:
+        parser.error(str(exc))
+    analyze(args.text, [tok.text for tok in tokenize(args.text)])
+
+
+if __name__ == "__main__":
+    main()
