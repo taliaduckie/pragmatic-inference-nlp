@@ -3,8 +3,9 @@ scalar.py
 Detect scalar implicatures using lexical scales.
 
 A scalar implicature arises when a weaker scalar term (e.g. 'some') is used
-where a stronger one (e.g. 'all') would also have been true — conversationally
-implicating that the stronger term does NOT hold.
+when a stronger one (e.g. 'all') is a relevant alternative. In some contexts
+this suggests that the stronger claim does not hold. This rule only flags
+lexical candidates; it cannot assess relevance or speaker knowledge.
 """
 
 import json

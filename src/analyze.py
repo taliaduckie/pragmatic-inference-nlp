@@ -3,7 +3,7 @@ analyze.py
 Unified CLI for pragmatic inference analysis.
 
 Usage:
-    python analyze.py --text "She managed to finish the paper."
+    python src/analyze.py --text "Some students will retry."
 """
 
 import argparse
@@ -20,31 +20,32 @@ def analyze(text: str):
     tokens = [tok.text for tok in doc]
 
     print(f"\nInput: {text!r}\n")
+    print("Surface-form candidates only; discourse context was not evaluated.\n")
 
     scalars = detect_scalar_implicatures(tokens)
     if scalars:
-        print("Scalar implicatures:")
+        print("Scalar implicature candidates:")
         for s in scalars:
-            print(f"  · '{s['term']}' [{s['scale_type']}] → implicates {s['implicature']}")
+            print(f"  · '{s['term']}' [{s['scale_type']}] → possible inference: {s['implicature']}")
     else:
-        print("Scalar implicatures: none detected")
+        print("Scalar implicature candidates: no surface match")
 
     presups = detect_presuppositions(tokens)
     if presups:
-        print("\nPresupposition triggers:")
+        print("\nPresupposition trigger candidates:")
         for p in presups:
-            print(f"  · '{p['trigger']}' ({p['type']}) → presupposes {p['presupposition']}")
+            print(f"  · '{p['trigger']}' ({p['type']}) → possible inference: {p['presupposition']}")
     else:
-        print("\nPresupposition triggers: none detected")
+        print("\nPresupposition trigger candidates: no surface match")
 
     speech_acts = detect_indirect_speech_acts(tokens)
     if speech_acts:
-        print("\nIndirect speech acts:")
+        print("\nIndirect speech act candidates:")
         for a in speech_acts:
             print(f"  · '{a['pattern']}' — literally {a['literal_force']}, "
-                  f"conventionally a {a['indirect_force']}")
+                  f"possible indirect use: {a['indirect_force']}")
     else:
-        print("\nIndirect speech acts: none detected")
+        print("\nIndirect speech act candidates: no surface match")
 
 
 if __name__ == "__main__":

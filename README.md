@@ -25,13 +25,17 @@ python src/analyze.py --text "Some students will retry."
 
 ## Example output
 ```
-Input: "Some students will retry."
-Scalar implicatures:
-  · 'some' [quantifier] → implicates Not 'all'
+Input: 'Some students will retry.'
 
-Presupposition triggers:
-  · 'retry' (iterative) → presupposes event occurred before
-Indirect speech acts: none detected
+Surface-form candidates only; discourse context was not evaluated.
+
+Scalar implicature candidates:
+  · 'some' [quantifier] → possible inference: Not 'all'
+
+Presupposition trigger candidates:
+  · 'retry' (iterative) → possible inference: event occurred before
+
+Indirect speech act candidates: no surface match
 ```
 
 ## Same wording, different inference
