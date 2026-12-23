@@ -17,12 +17,14 @@ def load_tokenizer():
     except ImportError as exc:
         raise RuntimeError("Install dependencies with: python -m pip install -r requirements.txt") from exc
     try:
-        return spacy.load("en_core_web_sm").tokenizer
+        return spacy.load("en_core_web_sm")
     except OSError as exc:
         raise RuntimeError("Install the tokenizer model with: python -m spacy download en_core_web_sm") from exc
 
 
-def analyze(text: str, tokens: list[str]):
+def analyze(text: str):
+    pipeline = load_tokenizer()
+    tokens = [tok.text for tok in pipeline(text)]
 
     print(f"\nInput: {text!r}\n")
     print("Surface-form candidates only; discourse context was not evaluated.\n")
@@ -58,10 +60,9 @@ def main(argv=None):
     parser.add_argument("--text", required=True)
     args = parser.parse_args(argv)
     try:
-        tokenize = load_tokenizer()
+        analyze(args.text)
     except RuntimeError as exc:
         parser.error(str(exc))
-    analyze(args.text, [tok.text for tok in tokenize(args.text)])
 
 
 if __name__ == "__main__":

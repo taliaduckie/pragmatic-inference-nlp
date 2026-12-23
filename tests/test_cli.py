@@ -41,3 +41,10 @@ def test_cli_explains_missing_model(monkeypatch, capsys):
     else:
         raise AssertionError("Expected the parser to exit with a usage error")
     assert "python -m spacy download en_core_web_sm" in capsys.readouterr().err
+
+
+def test_direct_analyze_call_still_takes_only_utterance(monkeypatch, capsys):
+    monkeypatch.setattr(analyze, "load_tokenizer",
+                        lambda: lambda _: [SimpleNamespace(text="retry")])
+    analyze.analyze("Retry.")
+    assert "possible inference: event occurred before" in capsys.readouterr().out
