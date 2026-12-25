@@ -17,6 +17,15 @@ def test_help_without_model():
     assert not completed.stderr
 
 
+def test_module_invocation_without_model():
+    completed = subprocess.run(
+        [sys.executable, "-m", "src.analyze", "--help"], cwd=ROOT,
+        capture_output=True, text=True, check=True,
+    )
+    assert "--text" in completed.stdout
+    assert not completed.stderr
+
+
 def test_cli_explains_what_lexical_matches_support(monkeypatch, capsys):
     tokens = ["Could", "you", "ask", "some", "students", "to", "retry", "?"]
     monkeypatch.setattr(analyze, "load_tokenizer",

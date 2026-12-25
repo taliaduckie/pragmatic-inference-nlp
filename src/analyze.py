@@ -7,9 +7,15 @@ Usage:
 """
 
 import argparse
-from scalar import detect_scalar_implicatures
-from presupposition import detect_presuppositions
-from speech_acts import detect_indirect_speech_acts
+if __package__:
+    from .scalar import detect_scalar_implicatures
+    from .presupposition import detect_presuppositions
+    from .speech_acts import detect_indirect_speech_acts
+else:
+    from scalar import detect_scalar_implicatures
+    from presupposition import detect_presuppositions
+    from speech_acts import detect_indirect_speech_acts
+
 
 def load_tokenizer():
     try:
