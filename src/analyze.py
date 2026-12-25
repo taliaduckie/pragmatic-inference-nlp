@@ -7,6 +7,7 @@ Usage:
 """
 
 import argparse
+import json
 if __package__:
     from .scalar import detect_scalar_implicatures
     from .presupposition import detect_presuppositions
@@ -28,14 +29,25 @@ def load_tokenizer():
         raise RuntimeError("Install the tokenizer model with: python -m spacy download en_core_web_sm") from exc
 
 
-def analyze(text: str):
+def collect_candidates(text: str) -> dict:
+    """Return surface matches, not labels inferred from discourse."""
     pipeline = load_tokenizer()
     tokens = [tok.text for tok in pipeline(text)]
+    return {
+        "input": text,
+        "context_evaluated": False,
+        "scalar_candidates": detect_scalar_implicatures(tokens),
+        "presupposition_candidates": detect_presuppositions(tokens),
+        "indirect_speech_act_candidates": detect_indirect_speech_acts(tokens),
+    }
 
+
+def analyze(text: str):
+    candidates = collect_candidates(text)
     print(f"\nInput: {text!r}\n")
     print("Surface-form candidates only; discourse context was not evaluated.\n")
 
-    scalars = detect_scalar_implicatures(tokens)
+    scalars = candidates["scalar_candidates"]
     if scalars:
         print("Scalar implicature candidates:")
         for s in scalars:
@@ -43,7 +55,7 @@ def analyze(text: str):
     else:
         print("Scalar implicature candidates: no surface match")
 
-    presups = detect_presuppositions(tokens)
+    presups = candidates["presupposition_candidates"]
     if presups:
         print("\nPresupposition trigger candidates:")
         for p in presups:
@@ -51,7 +63,7 @@ def analyze(text: str):
     else:
         print("\nPresupposition trigger candidates: no surface match")
 
-    speech_acts = detect_indirect_speech_acts(tokens)
+    speech_acts = candidates["indirect_speech_act_candidates"]
     if speech_acts:
         print("\nIndirect speech act candidates:")
         for a in speech_acts:
@@ -64,9 +76,13 @@ def analyze(text: str):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--text", required=True)
+    parser.add_argument("--json", action="store_true", help="emit one JSON object of surface matches")
     args = parser.parse_args(argv)
     try:
-        analyze(args.text)
+        if args.json:
+            print(json.dumps(collect_candidates(args.text)))
+        else:
+            analyze(args.text)
     except RuntimeError as exc:
         parser.error(str(exc))
 

@@ -1,3 +1,4 @@
+import json
 import subprocess
 import sys
 from pathlib import Path
@@ -57,3 +58,30 @@ def test_direct_analyze_call_still_takes_only_utterance(monkeypatch, capsys):
                         lambda: lambda _: [SimpleNamespace(text="retry")])
     analyze.analyze("Retry.")
     assert "possible inference: event occurred before" in capsys.readouterr().out
+
+
+def test_json_contains_candidates_not_context_labels(monkeypatch, capsys):
+    tokens = ["Could", "you", "ask", "some", "students", "to", "retry", "?"]
+    monkeypatch.setattr(analyze, "load_tokenizer",
+                        lambda: lambda _: [SimpleNamespace(text=token) for token in tokens])
+    text = "Could you ask some students to retry?"
+    analyze.main(["--text", text, "--json"])
+    result = json.loads(capsys.readouterr().out)
+    assert result["input"] == text
+    assert result["context_evaluated"] is False
+    assert [entry["term"] for entry in result["scalar_candidates"]] == ["some"]
+    assert [entry["trigger"] for entry in result["presupposition_candidates"]] == ["retry"]
+    assert [entry["indirect_force"] for entry in result["indirect_speech_act_candidates"]] == ["request"]
+
+
+def test_json_uses_empty_lists_for_no_matches(monkeypatch, capsys):
+    monkeypatch.setattr(analyze, "load_tokenizer",
+                        lambda: lambda _: [SimpleNamespace(text="Hi")])
+    analyze.main(["--text", "Hi", "--json"])
+    assert json.loads(capsys.readouterr().out) == {
+        "input": "Hi",
+        "context_evaluated": False,
+        "scalar_candidates": [],
+        "presupposition_candidates": [],
+        "indirect_speech_act_candidates": [],
+    }

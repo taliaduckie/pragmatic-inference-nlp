@@ -23,6 +23,18 @@ python -m spacy download en_core_web_sm
 python src/analyze.py --text "Some students will retry."
 ```
 
+For scripts or annotation tools, add `--json` to get one JSON object per
+invocation; no human-readable banner is printed to standard output:
+
+```bash
+python -m src.analyze --text "Some students will retry." --json
+```
+
+The object has `input`, `context_evaluated` (always `false`), and three
+candidate arrays: `scalar_candidates`, `presupposition_candidates`, and
+`indirect_speech_act_candidates`. An empty array means no surface match, not
+that the interpretation is absent.
+
 ## Example output
 ```
 Input: 'Some students will retry.'
